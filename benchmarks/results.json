@@ -1,0 +1,775 @@
+{
+  "benchmark_suite": "Prism-RAG Systems & Multilingual IR Benchmark v1.0",
+  "corpus_size": 24,
+  "query_count": 25,
+  "vector_dimension": 256,
+  "rrf_k": 60,
+  "mmr_lambda": 0.9,
+  "index_build_latency_ms": 357.957,
+  "strategies": {
+    "bm25_sparse": {
+      "label": "Sparse Okapi BM25+ Only (k1=1.5, b=0.75, delta=0.5)",
+      "query_count": 25,
+      "recall_at_3": 0.66,
+      "recall_at_5": 0.68,
+      "precision_at_3": 0.32,
+      "precision_at_5": 0.2,
+      "mrr": 0.8,
+      "ndcg_at_3": 0.7635,
+      "ndcg_at_5": 0.7655,
+      "mean_latency_ms": 0.415,
+      "p95_latency_ms": 0.952,
+      "ndcg_at_5_by_category": {
+        "exact_identifier": 0.9541,
+        "conceptual_paraphrase": 0.9439,
+        "multilingual_cjk": 0.375
+      }
+    },
+    "dense_vector": {
+      "label": "Dense Vector Cosine Only (256-dim L2-Normalized)",
+      "query_count": 25,
+      "recall_at_3": 0.78,
+      "recall_at_5": 0.84,
+      "precision_at_3": 0.3733,
+      "precision_at_5": 0.248,
+      "mrr": 0.9467,
+      "ndcg_at_3": 0.9158,
+      "ndcg_at_5": 0.9224,
+      "mean_latency_ms": 3.0373,
+      "p95_latency_ms": 4.1707,
+      "ndcg_at_5_by_category": {
+        "exact_identifier": 0.8559,
+        "conceptual_paraphrase": 0.9435,
+        "multilingual_cjk": 0.976
+      }
+    },
+    "prism_hybrid_rrf": {
+      "label": "Prism Hybrid RRF (k=60) + Proximity Rerank + MMR",
+      "query_count": 25,
+      "recall_at_3": 0.8,
+      "recall_at_5": 0.84,
+      "precision_at_3": 0.3867,
+      "precision_at_5": 0.248,
+      "mrr": 0.98,
+      "ndcg_at_3": 0.9475,
+      "ndcg_at_5": 0.9518,
+      "mean_latency_ms": 9.1439,
+      "p95_latency_ms": 15.0133,
+      "ndcg_at_5_by_category": {
+        "exact_identifier": 0.9603,
+        "conceptual_paraphrase": 0.9609,
+        "multilingual_cjk": 0.933
+      }
+    }
+  },
+  "ablation_deltas": {
+    "hybrid_vs_bm25_ndcg5_gain": 0.1863,
+    "hybrid_vs_dense_ndcg5_gain": 0.0294,
+    "hybrid_vs_bm25_recall5_gain": 0.16,
+    "hybrid_vs_dense_recall5_gain": 0.0
+  },
+  "claim_grounding_verification": {
+    "total_cases": 16,
+    "true_positives": 8,
+    "true_negatives": 8,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "hallucination_precision": 1.0,
+    "hallucination_recall": 1.0,
+    "hallucination_f1": 1.0,
+    "mean_grounded_faithfulness": 0.9918,
+    "mean_hallucinated_faithfulness": 0.0,
+    "mean_verification_latency_ms": 9.0942
+  },
+  "per_query_results": [
+    {
+      "qid": "Q01",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "verifyCodeChallengeS256 43-to-128 octet BASE64URL",
+      "gold_docs": {
+        "doc-07-oauth2-pkce": 3,
+        "doc-24-jwt-rotation": 1
+      },
+      "bm25_top1": "doc-07-oauth2-pkce",
+      "dense_top1": "doc-07-oauth2-pkce",
+      "hybrid_top1": "doc-07-oauth2-pkce",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.9173,
+        "dense_vector": 0.9173,
+        "prism_hybrid_rrf": 0.9173
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.5,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q02",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "parseWindowUpdateFrame 65535-byte 16MB WAN",
+      "gold_docs": {
+        "doc-06-grpc-flow": 3,
+        "doc-17-ebpf-cilium": 1
+      },
+      "bm25_top1": "doc-06-grpc-flow",
+      "dense_top1": "doc-06-grpc-flow",
+      "hybrid_top1": "doc-06-grpc-flow",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.9173,
+        "dense_vector": 0.9173,
+        "prism_hybrid_rrf": 0.9173
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.5,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q03",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "autovacuum_freeze_max_age 200000000 32-bit",
+      "gold_docs": {
+        "doc-03-postgres-mvcc": 3
+      },
+      "bm25_top1": "doc-03-postgres-mvcc",
+      "dense_top1": "doc-03-postgres-mvcc",
+      "hybrid_top1": "doc-03-postgres-mvcc",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q04",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "stabilizationWindowSeconds desiredReplicas 300s",
+      "gold_docs": {
+        "doc-04-k8s-hpa": 3
+      },
+      "bm25_top1": "doc-04-k8s-hpa",
+      "dense_top1": "doc-04-k8s-hpa",
+      "hybrid_top1": "doc-04-k8s-hpa",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q05",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "bpf_msg_redirect_hash 40% loopback IPC",
+      "gold_docs": {
+        "doc-17-ebpf-cilium": 3,
+        "doc-06-grpc-flow": 1
+      },
+      "bm25_top1": "doc-17-ebpf-cilium",
+      "dense_top1": "doc-17-ebpf-cilium",
+      "hybrid_top1": "doc-17-ebpf-cilium",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.9173,
+        "dense_vector": 0.9828,
+        "prism_hybrid_rrf": 0.9738
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.5,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q06",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "max_in_flight_requests_per_connection=5 enable.idempotence outbox_events",
+      "gold_docs": {
+        "doc-16-kafka-outbox": 3,
+        "doc-03-postgres-mvcc": 1
+      },
+      "bm25_top1": "doc-16-kafka-outbox",
+      "dense_top1": "doc-15-gpu-training",
+      "hybrid_top1": "doc-16-kafka-outbox",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.9173,
+        "dense_vector": 0.4587,
+        "prism_hybrid_rrf": 0.9173
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 0.3333,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.5,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q07",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "00-4bf92f3577b34da6a3ce929d0e0e4736 15s trace_id",
+      "gold_docs": {
+        "doc-21-otel-tracing": 3
+      },
+      "bm25_top1": "doc-21-otel-tracing",
+      "dense_top1": "doc-21-otel-tracing",
+      "hybrid_top1": "doc-21-otel-tracing",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q08",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "delta=0.5 k1=1.5 b=0.75 calibration drift",
+      "gold_docs": {
+        "doc-13-hybrid-rrf": 3,
+        "doc-14-claim-grounding": 1
+      },
+      "bm25_top1": "doc-13-hybrid-rrf",
+      "dense_top1": "doc-22-graphql-dataloader",
+      "hybrid_top1": "doc-13-hybrid-rrf",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 0.5094,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 0.3333,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q09",
+      "category": "exact_identifier",
+      "lang": "en",
+      "query": "Ed25519 jti replay 10 minutes JWKS",
+      "gold_docs": {
+        "doc-24-jwt-rotation": 3,
+        "doc-07-oauth2-pkce": 1
+      },
+      "bm25_top1": "doc-24-jwt-rotation",
+      "dense_top1": "doc-24-jwt-rotation",
+      "hybrid_top1": "doc-24-jwt-rotation",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.9173,
+        "dense_vector": 0.9173,
+        "prism_hybrid_rrf": 0.9173
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.5,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q10",
+      "category": "conceptual_paraphrase",
+      "lang": "en",
+      "query": "stopping dogpile cache miss storms and thundering herd on hot keys",
+      "gold_docs": {
+        "doc-09-cache-stampede": 3,
+        "doc-12-ratelimit-cb": 1
+      },
+      "bm25_top1": "doc-09-cache-stampede",
+      "dense_top1": "doc-09-cache-stampede",
+      "hybrid_top1": "doc-09-cache-stampede",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.9173,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 0.9173
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.5,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q11",
+      "category": "conceptual_paraphrase",
+      "lang": "en",
+      "query": "mitigating straggler slowdowns in fan-out services using speculative retry",
+      "gold_docs": {
+        "doc-08-tail-latency": 3,
+        "doc-12-ratelimit-cb": 1
+      },
+      "bm25_top1": "doc-12-ratelimit-cb",
+      "dense_top1": "doc-08-tail-latency",
+      "hybrid_top1": "doc-08-tail-latency",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.7098,
+        "dense_vector": 0.9738,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q12",
+      "category": "conceptual_paraphrase",
+      "lang": "en",
+      "query": "shrinking attention cache VRAM footprint during autoregressive LLM generation",
+      "gold_docs": {
+        "doc-02-kv-quant": 3,
+        "doc-15-gpu-training": 1
+      },
+      "bm25_top1": "doc-02-kv-quant",
+      "dense_top1": "doc-02-kv-quant",
+      "hybrid_top1": "doc-02-kv-quant",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.968,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 0.9828
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.5,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q13",
+      "category": "conceptual_paraphrase",
+      "lang": "en",
+      "query": "sandboxing untrusted multi-tenant code with fast cold start security",
+      "gold_docs": {
+        "doc-18-wasm-firecracker": 3
+      },
+      "bm25_top1": "doc-18-wasm-firecracker",
+      "dense_top1": "doc-18-wasm-firecracker",
+      "hybrid_top1": "doc-18-wasm-firecracker",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q14",
+      "category": "conceptual_paraphrase",
+      "lang": "en",
+      "query": "detecting numerical fabrication and unsupported facts in cited RAG answers",
+      "gold_docs": {
+        "doc-14-claim-grounding": 3,
+        "doc-13-hybrid-rrf": 2
+      },
+      "bm25_top1": "doc-14-claim-grounding",
+      "dense_top1": "doc-14-claim-grounding",
+      "hybrid_top1": "doc-14-claim-grounding",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 0.7872,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q15",
+      "category": "conceptual_paraphrase",
+      "lang": "en",
+      "query": "eliminating N+1 query storms via request batching and persisted query hashes",
+      "gold_docs": {
+        "doc-22-graphql-dataloader": 3
+      },
+      "bm25_top1": "doc-22-graphql-dataloader",
+      "dense_top1": "doc-22-graphql-dataloader",
+      "hybrid_top1": "doc-22-graphql-dataloader",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q16",
+      "category": "conceptual_paraphrase",
+      "lang": "en",
+      "query": "compressing billion-scale embeddings via codebook centroids and subvectors",
+      "gold_docs": {
+        "doc-23-ivf-pq": 3,
+        "doc-05-hnsw": 2
+      },
+      "bm25_top1": "doc-23-ivf-pq",
+      "dense_top1": "doc-23-ivf-pq",
+      "hybrid_top1": "doc-23-ivf-pq",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.9558,
+        "dense_vector": 0.7872,
+        "prism_hybrid_rrf": 0.7872
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q17",
+      "category": "conceptual_paraphrase",
+      "lang": "en",
+      "query": "minimizing shard migration hotspot skew on hash ring membership changes",
+      "gold_docs": {
+        "doc-20-consistent-hashing": 3
+      },
+      "bm25_top1": "doc-20-consistent-hashing",
+      "dense_top1": "doc-20-consistent-hashing",
+      "hybrid_top1": "doc-20-consistent-hashing",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q18",
+      "category": "multilingual_cjk",
+      "lang": "zh",
+      "query": "如何防止分布式系统脑裂与主节点选举任期冲突 handlePreVoteRequest",
+      "gold_docs": {
+        "doc-01-raft": 3
+      },
+      "bm25_top1": "doc-01-raft",
+      "dense_top1": "doc-01-raft",
+      "hybrid_top1": "doc-01-raft",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q19",
+      "category": "multilingual_cjk",
+      "lang": "zh",
+      "query": "高维向量索引近似最近邻图遍历与召回率延迟权衡",
+      "gold_docs": {
+        "doc-05-hnsw": 3,
+        "doc-23-ivf-pq": 1
+      },
+      "bm25_top1": null,
+      "dense_top1": "doc-05-hnsw",
+      "hybrid_top1": "doc-05-hnsw",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 0.9738,
+        "prism_hybrid_rrf": 0.968
+      },
+      "rr": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q20",
+      "category": "multilingual_cjk",
+      "lang": "zh",
+      "query": "列式存储中的谓词下推与字典编码跳过无关磁盘页",
+      "gold_docs": {
+        "doc-19-parquet-pushdown": 3
+      },
+      "bm25_top1": null,
+      "dense_top1": "doc-19-parquet-pushdown",
+      "hybrid_top1": "doc-19-parquet-pushdown",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q21",
+      "category": "multilingual_cjk",
+      "lang": "zh",
+      "query": "大模型分布式训练中的梯度同步与张量显存分片",
+      "gold_docs": {
+        "doc-15-gpu-training": 3,
+        "doc-02-kv-quant": 1
+      },
+      "bm25_top1": "doc-01-raft",
+      "dense_top1": "doc-15-gpu-training",
+      "hybrid_top1": "doc-01-raft",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 0.9173,
+        "prism_hybrid_rrf": 0.5788
+      },
+      "rr": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 0.5
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q22",
+      "category": "multilingual_cjk",
+      "lang": "ja",
+      "query": "認可コード横取り攻撃を防ぐモバイル認証セキュリティ",
+      "gold_docs": {
+        "doc-07-oauth2-pkce": 3,
+        "doc-24-jwt-rotation": 1
+      },
+      "bm25_top1": null,
+      "dense_top1": "doc-07-oauth2-pkce",
+      "hybrid_top1": "doc-07-oauth2-pkce",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 0.9173,
+        "prism_hybrid_rrf": 0.9173
+      },
+      "rr": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 0.5,
+        "prism_hybrid_rrf": 0.5
+      }
+    },
+    {
+      "qid": "Q23",
+      "category": "multilingual_cjk",
+      "lang": "ja",
+      "query": "デッドタプルによるテーブル肥大化とバキューム処理 xmin",
+      "gold_docs": {
+        "doc-03-postgres-mvcc": 3
+      },
+      "bm25_top1": "doc-03-postgres-mvcc",
+      "dense_top1": "doc-03-postgres-mvcc",
+      "hybrid_top1": "doc-03-postgres-mvcc",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q24",
+      "category": "multilingual_cjk",
+      "lang": "ja",
+      "query": "サービスメッシュのゼロトラスト相互TLSと証明書ローテーション",
+      "gold_docs": {
+        "doc-11-mtls-spiffe": 3
+      },
+      "bm25_top1": null,
+      "dense_top1": "doc-11-mtls-spiffe",
+      "hybrid_top1": "doc-11-mtls-spiffe",
+      "ndcg_at_5": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 0.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    },
+    {
+      "qid": "Q25",
+      "category": "multilingual_cjk",
+      "lang": "ja",
+      "query": "書き込み増幅とブルームフィルタによるSSTableコンパクション",
+      "gold_docs": {
+        "doc-10-lsm-bloom": 3
+      },
+      "bm25_top1": "doc-10-lsm-bloom",
+      "dense_top1": "doc-10-lsm-bloom",
+      "hybrid_top1": "doc-10-lsm-bloom",
+      "ndcg_at_5": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "rr": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      },
+      "recall_at_3": {
+        "bm25_sparse": 1.0,
+        "dense_vector": 1.0,
+        "prism_hybrid_rrf": 1.0
+      }
+    }
+  ]
+}
