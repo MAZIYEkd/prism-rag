@@ -83,6 +83,13 @@ Evaluated across a **24-document** Systems & AI Engineering Knowledge Corpus and
 
 ---
 
+## Methodology & Limitations
+
+- The benchmark uses a **small, self-curated corpus** (24 documents, 25 queries with hand-graded qrels). It demonstrates the fusion/evaluation pipeline, not performance on public IR benchmarks.
+- The "dense" retriever uses `DeterministicSemanticEmbedder` (`prism_rag/vector.py`): hashed projections of hand-defined concept clusters plus token/char n-grams. It is an **offline, reproducible stand-in**, not a neural embedding model. `HTTPJSONEmbeddingAdapter` plugs in a real embedding API.
+- Hybrid fusion does not win every slice: on CJK queries dense-only (0.976 NDCG@5) beats hybrid (0.933).
+- The claim verifier is lexical/number/entity matching; it cannot judge semantic entailment.
+- Next steps: evaluate on BEIR / MIRACL (incl. Japanese) with a real embedding model and report confidence intervals.
 ## Interactive Web Workbench Features
 
 Open **[https://maziyekd.github.io/prism-rag/](https://maziyekd.github.io/prism-rag/)** (or run `npm run dev` inside `web/`):
