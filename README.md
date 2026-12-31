@@ -9,7 +9,7 @@
 > **Live Interactive IR & Hallucination Workbench (`EN` | `中文` | `日本語`):**  
 > **[https://maziyekd.github.io/prism-rag/](https://maziyekd.github.io/prism-rag/)**
 
-**Prism-RAG** is a production-grade Information Retrieval (IR) and RAG Faithfulness Verification system built for software architecture, distributed systems, and multilingual (`EN` / `中文` / `日本語`) technical corpora. It combines **Okapi BM25+** (`k1=1.5, b=0.75, δ=0.5`) over a code-aware + CJK bigram tokenizer, a **256-dim L2-normalized Multilingual Semantic Dense Vector Index**, **Reciprocal Rank Fusion (RRF)** + **Lexical-Proximity Cross-Reranking** + **Maximal Marginal Relevance (MMR)**, an **AST-Aware Markdown/Python Chunker**, and a deterministic **Atomic Claim Citation Grounding Verifier**.
+**Prism-RAG** is a learning prototype for Information Retrieval (IR) and checking RAG answers against their sources, built for software architecture, distributed systems, and multilingual (`EN` / `中文` / `日本語`) technical corpora. It combines **Okapi BM25+** (`k1=1.5, b=0.75, δ=0.5`) over a code-aware + CJK bigram tokenizer, a **256-dim L2-normalized Multilingual Semantic Dense Vector Index**, **Reciprocal Rank Fusion (RRF)** + **Lexical-Proximity Cross-Reranking** + **Maximal Marginal Relevance (MMR)**, an **AST-Aware Markdown/Python Chunker**, and a deterministic **Atomic Claim Citation Grounding Verifier**.
 
 Part of the **AI Systems Engineering Flagship Suite** by **MA ZIYE** (`@MAZIYEkd`, M.S. @ Kyushu University):
 - **Portfolio Hub:** [https://maziyekd.github.io/](https://maziyekd.github.io/)
@@ -52,11 +52,24 @@ flowchart LR
 
 ---
 
-## Reproducible Benchmark Results (`benchmarks/results.json`)
+## Results
 
-Evaluated across a **24-document** Systems & AI Engineering Knowledge Corpus and **25 graded queries** spanning three retrieval stress archetypes (`Exact Code Identifiers`, `Zero-Overlap Conceptual Paraphrases`, and `Cross-Lingual Chinese/Japanese CJK Queries`), plus **16 atomic grounding & adversarial hallucination test cases**. Reproduce anytime via `python benchmarks/run_benchmarks.py`.
+### On public data
 
-### 1. Retrieval Ablation Summary
+Re-tested on 2026-12-31 with default settings and no tuning. NDCG@10 with 95% intervals. The scripts and raw results are in [`evidence/prism_rag`](https://github.com/MAZIYEkd/MAZIYEkd.github.io/tree/main/evidence/prism_rag).
+
+| Data | Keyword (BM25+) | Vector stand-in | Hybrid |
+| :--- | :---: | :---: | :---: |
+| **SciFact**, 188 English claims over 5,183 abstracts | **0.835** (0.795 to 0.875) | 0.284 (0.226 to 0.343) | 0.574 (0.518 to 0.632) |
+| **JSQuAD**, 500 Japanese questions over 1,145 passages | **0.931** (0.912 to 0.949) | 0.796 (0.766 to 0.826) | 0.893 (0.869 to 0.916) |
+
+**Plain keyword search wins on both.** The vector side is a hashed stand-in, not a neural embedding model, and mixing it in lowers the ranking. The next step is to plug in a real embedding model through `HTTPJSONEmbeddingAdapter` and run the same test again.
+
+**The claim checker barely works on real claims.** On 209 SciFact pairs it reaches a balanced accuracy of 0.62 (0.55 to 0.69), on another 564 pairs 0.50 (0.45 to 0.54). A coin flip gives 0.50. It compares words, numbers and names, so it misses claims that are wrong in meaning.
+
+### On my own small corpus
+
+24 documents and 25 queries that I wrote and graded myself, run by `python benchmarks/run_benchmarks.py` ([`benchmarks/results.json`](benchmarks/results.json)). Hybrid search wins here, but the concept list inside the vector stand-in covers the same topics as these documents. This set is good for catching regressions, not for judging quality. The 16 claim-checker cases in the same script are also my own, and all of them pass.
 
 | Retrieval Strategy | NDCG@5 | NDCG@3 | MRR | Recall@5 | Recall@3 | Precision@3 | Mean Latency | p95 Latency |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -64,7 +77,7 @@ Evaluated across a **24-document** Systems & AI Engineering Knowledge Corpus and
 | **Dense Vector Cosine Only** (`256-dim L2-Norm`) | `0.9224` | `0.9158` | `0.9467` | `0.8400` | `0.7800` | `0.3733` | `3.037 ms` | `4.171 ms` |
 | **Prism Hybrid RRF (`k=60`) + Proximity + MMR** | **`0.9518`** | **`0.9475`** | **`0.9800`** | **`0.8400`** | **`0.8000`** | **`0.3867`** | **`9.144 ms`** | **`15.013 ms`** |
 
-### 2. Category-Sliced `NDCG@5` Breakdown
+#### NDCG@5 by type of query
 
 | Query Archetype | Sparse Okapi BM25+ | Dense Vector Cosine | Prism Hybrid RRF + MMR | Key Finding |
 | :--- | :---: | :---: | :---: | :--- |
@@ -72,24 +85,13 @@ Evaluated across a **24-document** Systems & AI Engineering Knowledge Corpus and
 | **Zero-Overlap Conceptual Paraphrases** (8 Qs) | `0.9439` | `0.9435` | **`0.9609`** | Resolves `"straggler"` / `"speculative retry"` (`1.0000` vs BM25 `0.7098`) |
 | **Multilingual Chinese & Japanese CJK** (8 Qs) | `0.3750` | **`0.9760`** | `0.9330` | Bridges zero-English-token `中文` / `日本語` queries (+`0.5580` over BM25+) |
 
-### 3. Atomic Claim Citation Grounding & Hallucination Detection
-
-| Metric | Value | Notes |
-| :--- | :---: | :--- |
-| **Evaluation Cases** | `16` (`8` grounded / `8` adversarial hallucinations) | Tests numerical fabrications, phantom `[9]` citations, entity swaps & polarity flips |
-| **Hallucination Precision / Recall / F1** | **`1.0000` / `1.0000` / `1.0000`** | `TP = 8, TN = 8, FP = 0, FN = 0` |
-| **Mean Grounded vs. Hallucinated Faithfulness** | `0.9918` vs. `0.0000` | Clean separation without requiring an external LLM-as-a-Judge call |
-| **Mean Verification Latency** | `9.09 ms` | Deterministic sentence-level entailment |
-
----
-
 ## Methodology & Limitations
 
-- The benchmark uses a **small, self-curated corpus** (24 documents, 25 queries with hand-graded qrels). It demonstrates the fusion/evaluation pipeline, not performance on public IR benchmarks.
 - The "dense" retriever uses `DeterministicSemanticEmbedder` (`prism_rag/vector.py`): hashed projections of hand-defined concept clusters plus token/char n-grams. It is an **offline, reproducible stand-in**, not a neural embedding model. `HTTPJSONEmbeddingAdapter` plugs in a real embedding API.
-- Hybrid fusion does not win every slice: on CJK queries dense-only (0.976 NDCG@5) beats hybrid (0.933).
+- Hybrid fusion does not win everywhere: it loses to BM25+ on both public sets, and on the CJK queries of my own corpus dense-only (0.976 NDCG@5) beats hybrid (0.933).
 - The claim verifier is lexical/number/entity matching; it cannot judge semantic entailment.
-- Next steps: evaluate on BEIR / MIRACL (incl. Japanese) with a real embedding model and report confidence intervals.
+- Next steps: run the public test again with a real embedding model, and replace the claim checker with an entailment model.
+
 ## Interactive Web Workbench Features
 
 Open **[https://maziyekd.github.io/prism-rag/](https://maziyekd.github.io/prism-rag/)** (or run `npm run dev` inside `web/`):

@@ -63,6 +63,13 @@ Measured reproducibly via `benchmarks/run_benchmarks.py` (`benchmarks/results.js
 | Dense 256-dim Cosine Only | `0.9224` | `0.8559` | `0.9435` | `0.9760` | `0.9467` | `0.8400` | `3.04 ms` |
 | **Prism Hybrid RRF + MMR** | **`0.9518`** | **`0.9603`** | **`0.9609`** | **`0.9330`** | **`0.9800`** | **`0.8400`** | **`9.14 ms`** |
 
-- **Gain:** Hybrid RRF improves overall `NDCG@5` by **`+0.1863` (`+24.3%`)** over Sparse BM25+ and **`+0.0294`** over Dense Vector alone, achieving `MRR = 0.9800`.
-- **Hallucination Detection:** `AtomicClaimVerifier` achieves **`Precision = 1.00`**, **`Recall = 1.00`**, **`F1 = 1.00`** (`8/8` true positives, `8/8` true negatives) at `9.09 ms` mean verification latency without requiring an external LLM-as-a-Judge API call.
-- **Trade-offs:** Dual indexing increases in-memory footprint by storing both postings lists and 256-dim `Float64` vectors (~2 KB per chunk) and adds ~6 ms over pure dense retrieval—an acceptable sub-10ms trade-off for eliminating single-modality retrieval blind spots.
+This corpus is small and self-made, so it only serves as a regression check. On public data (re-tested on 2026-12-31, NDCG@10, 95% intervals, [`evidence/prism_rag`](https://github.com/MAZIYEkd/MAZIYEkd.github.io/tree/main/evidence/prism_rag)) the ranking is different:
+
+| Data | Keyword (BM25+) | Vector stand-in | Hybrid |
+| :--- | :---: | :---: | :---: |
+| **SciFact**, 188 English claims over 5,183 abstracts | **0.835** (0.795 to 0.875) | 0.284 (0.226 to 0.343) | 0.574 (0.518 to 0.632) |
+| **JSQuAD**, 500 Japanese questions over 1,145 passages | **0.931** (0.912 to 0.949) | 0.796 (0.766 to 0.826) | 0.893 (0.869 to 0.916) |
+
+- **Hybrid search does not pay off yet:** with the hashed vector stand-in it loses to BM25+ on both public sets. The fusion step only makes sense with a real embedding model.
+- **Claim checking:** balanced accuracy is 0.62 on 209 SciFact pairs and 0.50 on another 564, where 0.50 is chance. Matching words and numbers is not enough to judge meaning.
+- **Trade-offs:** Dual indexing increases in-memory footprint by storing both postings lists and 256-dim `Float64` vectors (~2 KB per chunk) and adds ~6 ms over pure dense retrieval—a cost that is only worth paying once the vector side is a real embedding model.

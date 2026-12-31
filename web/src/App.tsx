@@ -342,30 +342,35 @@ export const App: React.FC = () => {
 
           <div className="benchmark-strip">
             <div className="bench-stat">
-              <span className="bench-stat-label">{t.metricHybridNdcg}</span>
-              <span className="bench-stat-value">{bench.hybridNdcg5.toFixed(4)}</span>
-              <span className="bench-stat-delta">{t.metricVsBm25}</span>
+              <span className="bench-stat-label">{t.metricScifact}</span>
+              <span className="bench-stat-value">{bench.scifactBm25Ndcg10.toFixed(3)}</span>
+              <span className="bench-stat-delta">{t.metricScifactOthers}</span>
             </div>
             <div className="bench-stat">
-              <span className="bench-stat-label">{t.metricMrr}</span>
-              <span className="bench-stat-value">{bench.hybridMrr.toFixed(4)}</span>
-              <span className="bench-stat-delta">{t.metricVsDenseMrr}</span>
+              <span className="bench-stat-label">{t.metricJsquad}</span>
+              <span className="bench-stat-value">{bench.jsquadBm25Ndcg10.toFixed(3)}</span>
+              <span className="bench-stat-delta">{t.metricJsquadOthers}</span>
             </div>
             <div className="bench-stat">
-              <span className="bench-stat-label">{t.metricRecall5}</span>
-              <span className="bench-stat-value">{(bench.hybridRecall5 * 100).toFixed(1)}%</span>
-              <span className="bench-stat-delta">{t.metricVsBm25Recall}</span>
+              <span className="bench-stat-label">{t.metricOwn}</span>
+              <span className="bench-stat-value">{bench.ownHybridNdcg5.toFixed(3)}</span>
+              <span className="bench-stat-delta">{t.metricOwnNote}</span>
             </div>
             <div className="bench-stat">
-              <span className="bench-stat-label">{t.metricClaimF1}</span>
-              <span className="bench-stat-value">{bench.hallucinationF1.toFixed(2)}</span>
-              <span className="bench-stat-delta">{t.metricClaimCases}</span>
+              <span className="bench-stat-label">{t.metricClaim}</span>
+              <span className="bench-stat-value">{bench.claimBalancedAccuracy.toFixed(2)}</span>
+              <span className="bench-stat-delta">{t.metricClaimNote}</span>
             </div>
           </div>
 
           <aside className="methodology-note" aria-label={t.methodologyLabel}>
             <span className="methodology-tag">{t.methodologyLabel}</span>
-            <span>{t.methodologyBody}</span>
+            <span>
+              {t.methodologyBody}{' '}
+              <a href={bench.evidenceUrl} target="_blank" rel="noreferrer">
+                {t.evidenceLink}
+              </a>
+            </span>
           </aside>
         </section>
 

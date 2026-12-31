@@ -1678,3 +1678,9 @@ mark.query-hl {
   padding-top: 6px;
   border-top: 1px solid var(--border);
 }
+
+.methodology-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

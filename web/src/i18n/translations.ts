@@ -10,14 +10,15 @@ export interface UITranslations {
   addCustomDocBtn: string;
   methodologyLabel: string;
   methodologyBody: string;
-  metricHybridNdcg: string;
-  metricVsBm25: string;
-  metricMrr: string;
-  metricVsDenseMrr: string;
-  metricRecall5: string;
-  metricVsBm25Recall: string;
-  metricClaimF1: string;
-  metricClaimCases: string;
+  evidenceLink: string;
+  metricScifact: string;
+  metricScifactOthers: string;
+  metricJsquad: string;
+  metricJsquadOthers: string;
+  metricOwn: string;
+  metricOwnNote: string;
+  metricClaim: string;
+  metricClaimNote: string;
   querySectionTitle: string;
   queryInputPlaceholder: string;
   curatedQueriesLabel: string;
@@ -109,15 +110,16 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     addCustomDocBtn: 'Add document',
     methodologyLabel: 'Methodology',
     methodologyBody:
-      'The live browser index runs Okapi BM25+ plus a deterministic offline lexical/concept vector stand-in (not a neural embedding model) over a 16-document curated corpus, so RRF fusion and claim-grounding mechanics can be inspected interactively without API keys. Summary metrics above come from the 24-document / 25-query Python evaluation suite (benchmarks/results.json).',
-    metricHybridNdcg: 'Hybrid NDCG@5',
-    metricVsBm25: '+0.1863 vs BM25+ (0.7655)',
-    metricMrr: 'Hybrid MRR',
-    metricVsDenseMrr: '+0.0333 vs vector (0.9467)',
-    metricRecall5: 'Recall@5 (24 docs / 25 Q)',
-    metricVsBm25Recall: '+16.0 pts vs BM25+ (68.0%)',
-    metricClaimF1: 'Claim verification F1',
-    metricClaimCases: '16/16 eval cases (8 TP / 8 TN)',
+      'The live index runs Okapi BM25+ and a hashed vector stand-in (not a neural embedding model) over 16 documents, in your browser and without API keys. The figures above were re-tested on 2026-12-31. On public data plain keyword search ranks better than the hybrid, because the vector side is only a stand-in.',
+    evidenceLink: 'Scripts and results',
+    metricScifact: 'SciFact, keyword NDCG@10',
+    metricScifactOthers: 'Hybrid 0.574, vector 0.284',
+    metricJsquad: 'JSQuAD (Japanese), keyword NDCG@10',
+    metricJsquadOthers: 'Hybrid 0.893, vector 0.796',
+    metricOwn: 'My own 25 queries, hybrid NDCG@5',
+    metricOwnNote: 'Keyword 0.766. Small, self-made set',
+    metricClaim: 'Claim checker, balanced accuracy',
+    metricClaimNote: '209 SciFact pairs. 0.50 is chance',
     querySectionTitle: 'Query & fusion parameters',
     queryInputPlaceholder:
       'Search camelCase identifiers, paraphrases, or Chinese / Japanese queries...',
@@ -213,15 +215,16 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     addCustomDocBtn: '添加文档',
     methodologyLabel: '方法说明',
     methodologyBody:
-      '浏览器端实时索引运行 Okapi BM25+ 与确定性的离线词法/概念向量替代方案（并非神经嵌入模型），语料为 16 篇精选文档，便于在无 API 密钥环境下交互式检查 RRF 融合与声明验证机制。上方汇总指标来自 24 篇文档 / 25 条查询的 Python 评测套件（benchmarks/results.json）。',
-    metricHybridNdcg: '混合 NDCG@5',
-    metricVsBm25: '+0.1863 对比 BM25+ (0.7655)',
-    metricMrr: '混合 MRR',
-    metricVsDenseMrr: '+0.0333 对比向量 (0.9467)',
-    metricRecall5: 'Recall@5 (24篇 / 25查)',
-    metricVsBm25Recall: '+16.0 pts 对比 BM25+ (68.0%)',
-    metricClaimF1: '声明核查 F1',
-    metricClaimCases: '16/16 评测用例 (8 TP / 8 TN)',
+      '页面上的索引在你的浏览器里运行，不需要 API 密钥：16 篇文档，用 Okapi BM25+ 和一个哈希向量替代方案（不是神经嵌入模型）。上面的数字是 2026-12-31 重新测的。在公开数据上，单纯的关键词检索比混合检索排得更好，因为向量这一侧只是替代品。',
+    evidenceLink: '脚本与结果',
+    metricScifact: 'SciFact，关键词 NDCG@10',
+    metricScifactOthers: '混合 0.574，向量 0.284',
+    metricJsquad: 'JSQuAD（日文），关键词 NDCG@10',
+    metricJsquadOthers: '混合 0.893，向量 0.796',
+    metricOwn: '自编 25 条查询，混合 NDCG@5',
+    metricOwnNote: '关键词 0.766，样本小且自编',
+    metricClaim: '论断核查，平衡准确率',
+    metricClaimNote: '209 对 SciFact 样本，乱猜是 0.50',
     querySectionTitle: '查询与融合参数',
     queryInputPlaceholder: '输入 camelCase 标识符、同义改写或中/日文技术查询...',
     curatedQueriesLabel: '预设压测查询',
@@ -315,15 +318,16 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     addCustomDocBtn: '文書を追加',
     methodologyLabel: '手法に関する注記',
     methodologyBody:
-      'ブラウザ上のライブインデックスは API キー不要で RRF 融合と主張検証の挙動を確認できるよう、16件の厳選文書に対して Okapi BM25+ と決定論的なオフライン語彙・概念ベクトル代用モデル（ニューラル埋め込みモデルではない）を実行しています。上部の集計指標は 24文書 / 25クエリの Python 評価スイート（benchmarks/results.json）の結果です。',
-    metricHybridNdcg: 'Hybrid NDCG@5',
-    metricVsBm25: '+0.1863 対 BM25+ (0.7655)',
-    metricMrr: 'Hybrid MRR',
-    metricVsDenseMrr: '+0.0333 対 ベクトル (0.9467)',
-    metricRecall5: 'Recall@5 (24文書 / 25件)',
-    metricVsBm25Recall: '+16.0 pts 対 BM25+ (68.0%)',
-    metricClaimF1: '主張検証 F1',
-    metricClaimCases: '16/16 評価ケース (8 TP / 8 TN)',
+      'このページのインデックスはブラウザ内で動き、API キーは不要です。16 件の文書に対して Okapi BM25+ と、ハッシュによる代用ベクトル（ニューラル埋め込みではありません）を使います。上の数値は 2026-12-31 に再測定しました。公開データではキーワード検索だけのほうがハイブリッドより良い順位になります。ベクトル側が代用品にすぎないためです。',
+    evidenceLink: 'スクリプトと結果',
+    metricScifact: 'SciFact、キーワード NDCG@10',
+    metricScifactOthers: 'ハイブリッド 0.574、ベクトル 0.284',
+    metricJsquad: 'JSQuAD（日本語）、キーワード NDCG@10',
+    metricJsquadOthers: 'ハイブリッド 0.893、ベクトル 0.796',
+    metricOwn: '自作 25 件、ハイブリッド NDCG@5',
+    metricOwnNote: 'キーワード 0.766。小規模な自作データ',
+    metricClaim: '主張の検証、バランス精度',
+    metricClaimNote: 'SciFact 209 組。偶然なら 0.50',
     querySectionTitle: 'クエリと融合パラメータ',
     queryInputPlaceholder: 'camelCase 識別子、言い換え、または日本語・中国語のクエリを入力...',
     curatedQueriesLabel: 'プリセット検証クエリ',
