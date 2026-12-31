@@ -21,24 +21,14 @@ export interface ProfileConfig {
   repoUrl: string;
   liveDemoUrl: string;
   suiteLinks: SuiteNavLink[];
+  /** Re-tested on 2026-12-31. Source: evidence/prism_rag/results.json in MAZIYEkd/MAZIYEkd.github.io. */
   benchmarkSummary: {
-    corpusDocs: number;
-    liveDemoDocs: number;
-    queryCount: number;
-    vectorDim: number;
-    rrfK: number;
-    mmrLambda: number;
-    hybridNdcg5: number;
-    hybridMrr: number;
-    hybridRecall5: number;
-    bm25Ndcg5: number;
-    bm25Mrr: number;
-    bm25Recall5: number;
-    denseNdcg5: number;
-    denseMrr: number;
-    denseRecall5: number;
-    hallucinationF1: number;
-    claimCases: number;
+    evidenceUrl: string;
+    scifactBm25Ndcg10: number;
+    jsquadBm25Ndcg10: number;
+    /** On the 25 self-made queries of benchmarks/run_benchmarks.py. */
+    ownHybridNdcg5: number;
+    claimBalancedAccuracy: number;
   };
 }
 
@@ -90,22 +80,10 @@ export const PROFILE_CONFIG: ProfileConfig = {
     },
   ],
   benchmarkSummary: {
-    corpusDocs: 24,
-    liveDemoDocs: 16,
-    queryCount: 25,
-    vectorDim: 256,
-    rrfK: 60,
-    mmrLambda: 0.9,
-    hybridNdcg5: 0.9518,
-    hybridMrr: 0.98,
-    hybridRecall5: 0.84,
-    bm25Ndcg5: 0.7655,
-    bm25Mrr: 0.8,
-    bm25Recall5: 0.68,
-    denseNdcg5: 0.9224,
-    denseMrr: 0.9467,
-    denseRecall5: 0.84,
-    hallucinationF1: 1.0,
-    claimCases: 16,
+    evidenceUrl: 'https://github.com/MAZIYEkd/MAZIYEkd.github.io/tree/main/evidence/prism_rag',
+    scifactBm25Ndcg10: 0.835,
+    jsquadBm25Ndcg10: 0.931,
+    ownHybridNdcg5: 0.952,
+    claimBalancedAccuracy: 0.62,
   },
 };
