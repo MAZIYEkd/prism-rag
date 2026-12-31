@@ -1,23 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  BookOpen,
+  ArrowLeft,
+  ArrowRightLeft,
   CheckCircle2,
-  Code2,
-  Cpu,
-  Database,
   ExternalLink,
   Github,
-  Layers,
+  Moon,
   Plus,
   RotateCcw,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Sliders,
-  Sparkles,
+  Sun,
   X,
-  Zap,
 } from 'lucide-react';
 import { PROFILE_CONFIG } from './config/profile.config';
 import {
@@ -34,7 +30,19 @@ import {
   synthesizeGroundedAnswerFromHits,
   verifyAtomicClaims,
 } from './engine/hybridRagEngine';
-import { Language, TRANSLATIONS } from './i18n/translations';
+import { Language, TRANSLATIONS, UITranslations } from './i18n/translations';
+
+type ThemeMode = 'light' | 'dark';
+
+const THEME_STORAGE_KEY = 'prism-rag_theme_v2';
+
+function readInitialTheme(): ThemeMode {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
 
 const HighlightedText: React.FC<{ text: string; query: string }> = ({ text, query }) => {
   const segments = useMemo(() => buildHighlightedSegments(text, query), [text, query]);
@@ -53,28 +61,32 @@ const HighlightedText: React.FC<{ text: string; query: string }> = ({ text, quer
   );
 };
 
-const DeltaBadgeView: React.FC<{ badge: RankDeltaBadge; modalityLabel: string }> = ({
-  badge,
-  modalityLabel,
-}) => {
+const DeltaBadgeView: React.FC<{
+  badge: RankDeltaBadge;
+  modalityLabel: string;
+  t: UITranslations;
+}> = ({ badge, modalityLabel, t }) => {
   if (badge.kind === 'up') {
     return (
-      <span className="delta-badge up" title={`Promoted +${badge.delta} vs ${modalityLabel}`}>
-        ▲ +{badge.delta} {modalityLabel}
+      <span
+        className="delta-badge up"
+        title={`${t.promotedTitle} +${badge.delta} vs ${modalityLabel}`}
+      >
+        +{badge.delta} {modalityLabel}
       </span>
     );
   }
   if (badge.kind === 'new') {
     return (
-      <span className="delta-badge new" title={`Rescued from ${modalityLabel} miss`}>
-        ★ NEW vs {modalityLabel}
+      <span className="delta-badge new" title={`${t.rescuedTitle} ${modalityLabel}`}>
+        {t.newVsLabel} {modalityLabel}
       </span>
     );
   }
   if (badge.kind === 'down') {
     return (
       <span className="delta-badge down">
-        ▼ -{badge.delta} {modalityLabel}
+        -{badge.delta} {modalityLabel}
       </span>
     );
   }
@@ -83,7 +95,17 @@ const DeltaBadgeView: React.FC<{ badge: RankDeltaBadge; modalityLabel: string }>
 
 export const App: React.FC = () => {
   const [lang, setLang] = useState<Language>('en');
+  const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }, [theme]);
 
   const [documents, setDocuments] = useState<CorpusDocument[]>(CORPUS_DOCUMENTS);
   const [selectedPresetId, setSelectedPresetId] = useState<string>(CURATED_QUERIES[0].id);
@@ -107,7 +129,7 @@ export const App: React.FC = () => {
   const [newDocCategory, setNewDocCategory] = useState<string>('Distributed Systems');
   const [newDocBody, setNewDocBody] = useState<string>('');
 
-  //Corpus Drawer visibility
+  // Corpus Drawer visibility
   const [showAllCorpus, setShowAllCorpus] = useState<boolean>(false);
 
   const engine = useMemo(() => new ClientHybridRagEngine(documents), [documents]);
@@ -194,8 +216,7 @@ export const App: React.FC = () => {
       isCustom: true,
     };
 
-    const nextDocs = [customDoc, ...documents];
-    setDocuments(nextDocs);
+    setDocuments([customDoc, ...documents]);
     setQuery(title);
     setSelectedPresetId('');
     const firstSentences = text
@@ -222,43 +243,44 @@ export const App: React.FC = () => {
         ? 'medium'
         : 'low';
   const meterColor =
-    meterTier === 'high' ? '#10b981' : meterTier === 'medium' ? '#f59e0b' : '#f43f5e';
+    meterTier === 'high' ? 'var(--sage)' : meterTier === 'medium' ? 'var(--ochre)' : 'var(--crimson)';
 
   const bench = PROFILE_CONFIG.benchmarkSummary;
 
   return (
     <div>
-      {/* Unified Cross-Suite Header Bar */}
+      {/* Minimal Single-Row Editorial Top Bar */}
       <header className="suite-topbar">
         <div className="suite-topbar-inner">
-          <div className="suite-author-group">
+          <div className="topbar-left">
             <a
-              href={PROFILE_CONFIG.githubProfileUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="author-badge"
-              title={`${PROFILE_CONFIG.authorName} (${PROFILE_CONFIG.githubHandle} / ${PROFILE_CONFIG.aliasHandle})`}
+              href={PROFILE_CONFIG.homeUrl}
+              className="topbar-home-link"
+              title={`${PROFILE_CONFIG.displayName} (${PROFILE_CONFIG.githubHandle})`}
             >
-              <span>{PROFILE_CONFIG.authorName}</span>
-              <span style={{ opacity: 0.75 }}>{PROFILE_CONFIG.githubHandle}</span>
+              <ArrowLeft size={13} />
+              <span>{PROFILE_CONFIG.displayName}</span>
             </a>
-            <span className="author-affiliation">{PROFILE_CONFIG.affiliation[lang]}</span>
+            <span className="topbar-divider" aria-hidden="true">
+              /
+            </span>
           </div>
 
-          <nav className="suite-nav-links" aria-label="Cross-Suite Navigation">
+          <nav className="suite-nav-links" aria-label="Engineering Suite">
             {PROFILE_CONFIG.suiteLinks.map((link) => (
               <a
                 key={link.id}
                 href={link.href}
-                className={`suite-nav-pill ${link.active ? 'active' : ''}`}
+                className={`suite-nav-link ${link.active ? 'active' : ''}`}
+                aria-current={link.active ? 'page' : undefined}
               >
-                <span>{link.label[lang]}</span>
+                {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="suite-right-controls">
-            <div className="lang-switcher" role="group" aria-label="Language Switcher">
+          <div className="topbar-right">
+            <div className="lang-switcher" role="group" aria-label="Language">
               {(['en', 'zh', 'ja'] as const).map((code) => (
                 <button
                   key={code}
@@ -270,38 +292,50 @@ export const App: React.FC = () => {
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+              title={theme === 'light' ? t.themeToDark : t.themeToLight}
+              aria-label={theme === 'light' ? t.themeToDark : t.themeToLight}
+            >
+              {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+            </button>
+
             <a
               href={PROFILE_CONFIG.repoUrl}
               target="_blank"
               rel="noreferrer"
               className="repo-link-btn"
             >
-              <Github size={14} />
+              <Github size={13} />
               <span>{t.githubRepo}</span>
-              <ExternalLink size={12} />
+              <ExternalLink size={11} />
             </a>
           </div>
         </div>
       </header>
 
       <main className="workbench-shell">
-        {/* Hero + Verified Benchmark Strip */}
-        <section className="hero-card">
+        {/* Hero + Benchmark Strip + Methodology Note */}
+        <section className="hero-section">
           <div className="hero-top-row">
-            <div>
-              <div className="hero-eyebrow">
-                <Sparkles size={12} />
-                <span>{t.heroBadge}</span>
+            <div className="hero-copy">
+              <div className="hero-meta-line">
+                <span>{PROFILE_CONFIG.repoName}</span>
+                <span aria-hidden="true">·</span>
+                <span>{t.heroMeta}</span>
               </div>
               <h1 className="hero-title">{t.heroTitle}</h1>
               <p className="hero-subtitle">{t.heroSubtitle}</p>
             </div>
             <button
               type="button"
-              className="primary-action-btn"
+              className="primary-btn"
               onClick={() => setIsModalOpen(true)}
             >
-              <Plus size={16} />
+              <Plus size={14} />
               <span>{t.addCustomDocBtn}</span>
             </button>
           </div>
@@ -309,88 +343,84 @@ export const App: React.FC = () => {
           <div className="benchmark-strip">
             <div className="bench-stat">
               <span className="bench-stat-label">{t.metricHybridNdcg}</span>
-              <div className="bench-stat-value-row">
-                <span className="bench-stat-value">{bench.hybridNdcg5.toFixed(4)}</span>
-                <span className="bench-stat-delta">+24.3% {t.metricVsBm25}</span>
-              </div>
+              <span className="bench-stat-value">{bench.hybridNdcg5.toFixed(4)}</span>
+              <span className="bench-stat-delta">{t.metricVsBm25}</span>
             </div>
             <div className="bench-stat">
               <span className="bench-stat-label">{t.metricMrr}</span>
-              <div className="bench-stat-value-row">
-                <span className="bench-stat-value">{bench.hybridMrr.toFixed(4)}</span>
-                <span className="bench-stat-delta">+3.2% {t.metricVsDense}</span>
-              </div>
+              <span className="bench-stat-value">{bench.hybridMrr.toFixed(4)}</span>
+              <span className="bench-stat-delta">{t.metricVsDenseMrr}</span>
             </div>
             <div className="bench-stat">
-              <span className="bench-stat-label">Recall@5 ({bench.corpusDocs} Docs / {bench.queryCount} Qs)</span>
-              <div className="bench-stat-value-row">
-                <span className="bench-stat-value">{(bench.hybridRecall5 * 100).toFixed(1)}%</span>
-                <span className="bench-stat-delta">+16.0 pts vs BM25+</span>
-              </div>
+              <span className="bench-stat-label">{t.metricRecall5}</span>
+              <span className="bench-stat-value">{(bench.hybridRecall5 * 100).toFixed(1)}%</span>
+              <span className="bench-stat-delta">{t.metricVsBm25Recall}</span>
             </div>
             <div className="bench-stat">
               <span className="bench-stat-label">{t.metricClaimF1}</span>
-              <div className="bench-stat-value-row">
-                <span className="bench-stat-value">{bench.hallucinationF1.toFixed(2)}</span>
-                <span className="bench-stat-delta">16/16 Atomic Claims</span>
-              </div>
+              <span className="bench-stat-value">{bench.hallucinationF1.toFixed(2)}</span>
+              <span className="bench-stat-delta">{t.metricClaimCases}</span>
             </div>
           </div>
+
+          <aside className="methodology-note" aria-label={t.methodologyLabel}>
+            <span className="methodology-tag">{t.methodologyLabel}</span>
+            <span>{t.methodologyBody}</span>
+          </aside>
         </section>
 
-        {/* Section 1: Multilingual & Code-Aware Query Explorer + RRF/MMR Controls */}
-        <section className="panel-card">
+        {/* Section 01: Query Explorer & Fusion Parameters */}
+        <section className="editorial-section">
           <div className="section-header-row">
-            <div>
-              <h2 className="section-title">
-                <Code2 size={18} color="#38bdf8" />
-                <span>{t.querySectionTitle}</span>
-              </h2>
+            <div className="section-title-group">
+              <span className="section-kicker">01</span>
+              <h2 className="section-title">{t.querySectionTitle}</h2>
             </div>
           </div>
 
           <div className="query-layout-grid">
             <div className="query-left-col">
               <div className="search-input-box">
-                <Search size={17} className="search-icon" />
+                <Search size={15} className="search-icon" />
                 <input
                   type="text"
                   className="search-input"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t.queryInputPlaceholder}
-                  aria-label="Hybrid IR Search Query"
+                  aria-label="Hybrid IR search query"
                 />
                 <span className="latency-pill">{ablation.latencyMs.toFixed(2)} ms</span>
               </div>
 
-              <div className="presets-label">{t.curatedQueriesLabel}</div>
-              <div className="preset-chips-grid">
-                {CURATED_QUERIES.map((preset) => {
-                  const isActive = preset.query === query;
-                  const catLabel =
-                    preset.category === 'exact_identifier'
-                      ? t.categoryExact
-                      : preset.category === 'conceptual_paraphrase'
-                        ? t.categoryParaphrase
-                        : t.categoryCjk;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      className={`preset-chip ${isActive ? 'active' : ''}`}
-                      onClick={() => handleSelectPreset(preset)}
-                    >
-                      <span className={`archetype-tag ${preset.category}`}>
-                        {preset.id} · {catLabel}
-                      </span>
-                      <span>{preset.label[lang]}</span>
-                    </button>
-                  );
-                })}
+              <div className="presets-block">
+                <div className="presets-label">{t.curatedQueriesLabel}</div>
+                <div className="preset-chips-grid">
+                  {CURATED_QUERIES.map((preset) => {
+                    const isActive = preset.query === query;
+                    const catLabel =
+                      preset.category === 'exact_identifier'
+                        ? t.categoryExact
+                        : preset.category === 'conceptual_paraphrase'
+                          ? t.categoryParaphrase
+                          : t.categoryCjk;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`preset-chip ${isActive ? 'active' : ''}`}
+                        onClick={() => handleSelectPreset(preset)}
+                      >
+                        <span className={`archetype-tag ${preset.category}`}>
+                          {preset.id} · {catLabel}
+                        </span>
+                        <span>{preset.label[lang]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Tokenizer + Dense Semantic Subspace Inspector */}
               <div className="diagnostic-strip">
                 <div className="diag-row">
                   <span className="diag-label">{t.tokenizedOutputLabel}:</span>
@@ -419,10 +449,9 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Column: Live Hyperparameter Sliders */}
             <div className="tuning-box">
               <div className="tuning-box-header">
-                <Sliders size={15} color="#38bdf8" />
+                <Sliders size={14} />
                 <span>{t.tuningPanelTitle}</span>
               </div>
 
@@ -504,15 +533,21 @@ export const App: React.FC = () => {
                 </label>
 
                 <label className="checkbox-label">
-                  <span>{t.topKLabel}:</span>
+                  <span>{t.topKLabel}</span>
                   <select
                     className="topk-select"
                     value={topK}
                     onChange={(e) => setTopK(Number(e.target.value))}
                   >
-                    <option value={3}>Top 3</option>
-                    <option value={5}>Top 5</option>
-                    <option value={8}>Top 8</option>
+                    <option value={3}>
+                      {t.topKOption} 3
+                    </option>
+                    <option value={5}>
+                      {t.topKOption} 5
+                    </option>
+                    <option value={8}>
+                      {t.topKOption} 8
+                    </option>
                   </select>
                 </label>
               </div>
@@ -520,14 +555,12 @@ export const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 2: Live 3-Column Ablation Comparator */}
-        <section className="panel-card">
+        {/* Section 02: 3-Column Retrieval Ablation */}
+        <section className="editorial-section">
           <div className="section-header-row">
-            <div>
-              <h2 className="section-title">
-                <Layers size={18} color="#818cf8" />
-                <span>{t.ablationSectionTitle}</span>
-              </h2>
+            <div className="section-title-group">
+              <span className="section-kicker">02</span>
+              <h2 className="section-title">{t.ablationSectionTitle}</h2>
               <p className="section-subtitle">{t.ablationSectionSubtitle}</p>
             </div>
             <button
@@ -535,7 +568,7 @@ export const App: React.FC = () => {
               className="secondary-btn"
               onClick={handleSyncFromTopChunks}
             >
-              <Zap size={14} color="#38bdf8" />
+              <ArrowRightLeft size={13} />
               <span>{t.useTopChunksBtn}</span>
             </button>
           </div>
@@ -545,13 +578,12 @@ export const App: React.FC = () => {
             <div className="modality-column">
               <div className="col-header">
                 <div>
-                  <div className="col-title">
-                    <Database size={15} color="#38bdf8" />
-                    <span>{t.colBm25Title}</span>
-                  </div>
+                  <div className="col-title">{t.colBm25Title}</div>
                   <div className="col-formula-sub">{t.colBm25Sub}</div>
                 </div>
-                <span className="score-mono">{ablation.bm25Results.length} hits</span>
+                <span className="col-meta">
+                  {ablation.bm25Results.length} {t.hitsLabel}
+                </span>
               </div>
 
               {ablation.bm25Results.length === 0 ? (
@@ -565,8 +597,11 @@ export const App: React.FC = () => {
                       className={`hit-card ${isGold ? 'gold-target' : ''}`}
                     >
                       <div className="hit-top-bar">
-                        <span className="rank-circle">#{item.rank}</span>
-                        <span className="score-mono">BM25+ = {item.score.toFixed(3)}</span>
+                        <div className="hit-rank-group">
+                          <span className="rank-pill">#{item.rank}</span>
+                          {isGold && <span className="expected-tag">{t.expectedBadge}</span>}
+                        </div>
+                        <span className="score-mono">BM25+ {item.score.toFixed(3)}</span>
                       </div>
                       <h3 className="hit-title">
                         <HighlightedText text={item.doc.title} query={query} />
@@ -590,17 +625,16 @@ export const App: React.FC = () => {
               )}
             </div>
 
-            {/* Column 2: Dense Vector Cosine */}
+            {/* Column 2: Offline Vector Cosine */}
             <div className="modality-column">
               <div className="col-header">
                 <div>
-                  <div className="col-title">
-                    <Cpu size={15} color="#a78bfa" />
-                    <span>{t.colDenseTitle}</span>
-                  </div>
+                  <div className="col-title">{t.colDenseTitle}</div>
                   <div className="col-formula-sub">{t.colDenseSub}</div>
                 </div>
-                <span className="score-mono">{ablation.denseResults.length} hits</span>
+                <span className="col-meta">
+                  {ablation.denseResults.length} {t.hitsLabel}
+                </span>
               </div>
 
               {ablation.denseResults.length === 0 ? (
@@ -614,8 +648,11 @@ export const App: React.FC = () => {
                       className={`hit-card ${isGold ? 'gold-target' : ''}`}
                     >
                       <div className="hit-top-bar">
-                        <span className="rank-circle">#{item.rank}</span>
-                        <span className="score-mono">cos(θ) = {item.score.toFixed(4)}</span>
+                        <div className="hit-rank-group">
+                          <span className="rank-pill">#{item.rank}</span>
+                          {isGold && <span className="expected-tag">{t.expectedBadge}</span>}
+                        </div>
+                        <span className="score-mono">cos {item.score.toFixed(4)}</span>
                       </div>
                       <h3 className="hit-title">
                         <HighlightedText text={item.doc.title} query={query} />
@@ -639,17 +676,16 @@ export const App: React.FC = () => {
               )}
             </div>
 
-            {/* Column 3: Prism Hybrid RRF + MMR */}
-            <div className="modality-column hybrid-highlight">
+            {/* Column 3: Hybrid RRF + MMR */}
+            <div className="modality-column hybrid-column">
               <div className="col-header">
                 <div>
-                  <div className="col-title">
-                    <Sparkles size={15} color="#10b981" />
-                    <span>{t.colHybridTitle}</span>
-                  </div>
+                  <div className="col-title">{t.colHybridTitle}</div>
                   <div className="col-formula-sub">{t.colHybridSub}</div>
                 </div>
-                <span className="score-mono">k={rrfK} · λ={mmrLambda.toFixed(2)}</span>
+                <span className="col-meta">
+                  k={rrfK} · λ={mmrLambda.toFixed(2)}
+                </span>
               </div>
 
               {ablation.hybridResults.length === 0 ? (
@@ -663,14 +699,19 @@ export const App: React.FC = () => {
                       className={`hit-card ${isGold ? 'gold-target' : ''}`}
                     >
                       <div className="hit-top-bar">
-                        <div className="delta-badges-row">
-                          <span className="rank-circle">
-                            #{item.rank} {item.rank <= 3 ? `[${item.rank}]` : ''}
+                        <div className="hit-rank-group">
+                          <span className="rank-pill">
+                            #{item.rank}
+                            {item.rank <= 3 ? ` [${item.rank}]` : ''}
                           </span>
-                          <DeltaBadgeView badge={item.deltaVsBm25} modalityLabel="BM25" />
-                          <DeltaBadgeView badge={item.deltaVsDense} modalityLabel="Dense" />
+                          {isGold && <span className="expected-tag">{t.expectedBadge}</span>}
                         </div>
-                        <span className="score-mono">RRF = {item.finalScore.toFixed(4)}</span>
+                        <span className="score-mono">RRF {item.finalScore.toFixed(4)}</span>
+                      </div>
+
+                      <div className="delta-badges-row">
+                        <DeltaBadgeView badge={item.deltaVsBm25} modalityLabel="BM25" t={t} />
+                        <DeltaBadgeView badge={item.deltaVsDense} modalityLabel="Vec" t={t} />
                       </div>
 
                       <h3 className="hit-title">
@@ -691,7 +732,7 @@ export const App: React.FC = () => {
                             {t.denseRankLabel}:{' '}
                             {item.denseRank !== null ? `#${item.denseRank}` : t.unrankedLabel}
                           </span>
-                          {item.mmrPenalty > 0 && <span>MMR Δ: -{item.mmrPenalty.toFixed(4)}</span>}
+                          {item.mmrPenalty > 0 && <span>MMR -{item.mmrPenalty.toFixed(4)}</span>}
                         </div>
                       </div>
 
@@ -721,20 +762,17 @@ export const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 3: Interactive Atomic Claim Hallucination Inspector */}
-        <section className="panel-card">
+        {/* Section 03: Atomic Claim Grounding Inspector */}
+        <section className="editorial-section">
           <div className="section-header-row">
-            <div>
-              <h2 className="section-title">
-                <ShieldCheck size={18} color="#10b981" />
-                <span>{t.groundingSectionTitle}</span>
-              </h2>
+            <div className="section-title-group">
+              <span className="section-kicker">03</span>
+              <h2 className="section-title">{t.groundingSectionTitle}</h2>
               <p className="section-subtitle">{t.groundingSectionSubtitle}</p>
             </div>
           </div>
 
           <div className="grounding-grid">
-            {/* Left Column: Active [1]-[3] Cited Chunks + Editable Answer Box */}
             <div className="grounding-left-col">
               <div className="sub-header">
                 <span>{t.editableAnswerHeader}</span>
@@ -744,16 +782,16 @@ export const App: React.FC = () => {
                 className="answer-editor-textarea"
                 value={citedAnswer}
                 onChange={(e) => setCitedAnswer(e.target.value)}
-                aria-label="Editable Cited RAG Response"
+                aria-label={t.editableAnswerHeader}
               />
 
               <div className="editor-actions-row">
                 <button
                   type="button"
-                  className="danger-inject-btn"
+                  className="danger-outline-btn"
                   onClick={handleInjectHallucination}
                 >
-                  <ShieldAlert size={15} />
+                  <ShieldAlert size={13} />
                   <span>{t.injectHallucinationBtn}</span>
                 </button>
 
@@ -762,7 +800,7 @@ export const App: React.FC = () => {
                   className="secondary-btn"
                   onClick={handleResetGrounded}
                 >
-                  <RotateCcw size={14} />
+                  <RotateCcw size={13} />
                   <span>{t.resetGroundedBtn}</span>
                 </button>
               </div>
@@ -784,7 +822,6 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Column: Live Faithfulness Meter + Sentence-Level Claim Grading */}
             <div className="grounding-right-col">
               <div className="faithfulness-meter-card">
                 <div className="meter-top-row">
@@ -792,23 +829,23 @@ export const App: React.FC = () => {
                     <div className="bench-stat-label">{t.faithfulnessScoreLabel}</div>
                     <div className={`faithfulness-big-score ${meterTier}`}>
                       {faithfulnessPct.toFixed(1)}%{' '}
-                      <span style={{ fontSize: 13, fontWeight: 500, opacity: 0.8 }}>
+                      <span className="faithfulness-raw">
                         ({groundingReport.faithfulnessScore.toFixed(4)})
                       </span>
                     </div>
                   </div>
 
                   <div className="meter-counts-row">
-                    <span className="count-dot" style={{ color: '#10b981' }}>
-                      <CheckCircle2 size={14} />
+                    <span className="count-item verified">
+                      <CheckCircle2 size={13} />
                       {t.claimsVerifiedLabel}: {groundingReport.verifiedClaims}
                     </span>
-                    <span className="count-dot" style={{ color: '#f59e0b' }}>
-                      <AlertTriangle size={14} />
+                    <span className="count-item partial">
+                      <AlertTriangle size={13} />
                       {t.claimsPartialLabel}: {groundingReport.partiallySupportedClaims}
                     </span>
-                    <span className="count-dot" style={{ color: '#f43f5e' }}>
-                      <ShieldAlert size={14} />
+                    <span className="count-item unsupported">
+                      <ShieldAlert size={13} />
                       {t.claimsHallucinatedLabel}: {groundingReport.hallucinatedClaims}
                     </span>
                   </div>
@@ -818,7 +855,7 @@ export const App: React.FC = () => {
                   <div
                     className="meter-bar-fill"
                     style={{
-                      width: `${Math.max(3, faithfulnessPct)}%`,
+                      width: `${Math.max(2, faithfulnessPct)}%`,
                       backgroundColor: meterColor,
                     }}
                   />
@@ -829,7 +866,7 @@ export const App: React.FC = () => {
                 {groundingReport.claims.map((claim) => {
                   const verdictLabel =
                     claim.verdict === 'VERIFIED'
-                      ? `${t.verdictVerified} ${claim.citations.map((c) => `[${c}]`).join('')}`
+                      ? `${t.verdictVerified}${claim.citations.length ? ' ' + claim.citations.map((c) => `[${c}]`).join('') : ''}`
                       : claim.verdict === 'PARTIALLY_SUPPORTED'
                         ? t.verdictPartial
                         : t.verdictHallucination;
@@ -839,18 +876,18 @@ export const App: React.FC = () => {
                       <div className="claim-header-row">
                         <span className={`verdict-pill ${claim.verdict}`}>
                           {claim.verdict === 'VERIFIED' ? (
-                            <CheckCircle2 size={13} />
+                            <CheckCircle2 size={12} />
                           ) : claim.verdict === 'PARTIALLY_SUPPORTED' ? (
-                            <AlertTriangle size={13} />
+                            <AlertTriangle size={12} />
                           ) : (
-                            <ShieldAlert size={13} />
+                            <ShieldAlert size={12} />
                           )}
                           <span>
                             #{claim.claimIndex} · {verdictLabel}
                           </span>
                         </span>
                         <span className="score-mono">
-                          {t.supportScoreLabel}: {(claim.supportScore * 100).toFixed(1)}%
+                          {t.supportScoreLabel} {(claim.supportScore * 100).toFixed(1)}%
                         </span>
                       </div>
 
@@ -893,16 +930,14 @@ export const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Indexed Corpus Overview Drawer */}
-        <section className="panel-card">
+        {/* Section 04: Indexed Browser Corpus */}
+        <section className="editorial-section">
           <div className="section-header-row">
-            <div>
-              <h2 className="section-title">
-                <BookOpen size={18} color="#38bdf8" />
-                <span>{t.corpusDrawerTitle}</span>
-              </h2>
+            <div className="section-title-group">
+              <span className="section-kicker">04</span>
+              <h2 className="section-title">{t.corpusDrawerTitle}</h2>
               <p className="section-subtitle">
-                {documents.length} {t.docsIndexedCount}
+                <span className="mono-num">{documents.length}</span> {t.docsIndexedCount}
               </p>
             </div>
             <button
@@ -910,7 +945,9 @@ export const App: React.FC = () => {
               className="secondary-btn"
               onClick={() => setShowAllCorpus((prev) => !prev)}
             >
-              <span>{showAllCorpus ? 'Collapse' : `Inspect All (${documents.length})`}</span>
+              <span>
+                {showAllCorpus ? t.collapseBtn : `${t.inspectAllBtn} (${documents.length})`}
+              </span>
             </button>
           </div>
 
@@ -919,19 +956,32 @@ export const App: React.FC = () => {
               <div key={doc.id} className="corpus-mini-card">
                 <div className="corpus-mini-top">
                   <span className="corpus-doc-id">{doc.id}</span>
-                  <div style={{ display: 'flex', gap: 5 }}>
+                  <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                     {doc.isCustom && <span className="custom-pill">{t.customBadge}</span>}
                     <span className="corpus-cat-tag">{doc.category}</span>
                   </div>
                 </div>
-                <strong style={{ fontSize: 12.5, color: '#f1f5f9' }}>{doc.title}</strong>
+                <strong className="corpus-card-title">{doc.title}</strong>
                 <span className="hit-breadcrumb">{doc.breadcrumb}</span>
               </div>
             ))}
           </div>
         </section>
 
-        <footer className="workbench-footer">{t.footerNote}</footer>
+        <footer className="workbench-footer">
+          <span>{t.footerLeft}</span>
+          <div className="footer-links">
+            <span>{t.footerRight}</span>
+            <a
+              href={PROFILE_CONFIG.repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="footer-link mono-num"
+            >
+              {PROFILE_CONFIG.githubHandle}/{PROFILE_CONFIG.repoName}
+            </a>
+          </div>
+        </footer>
       </main>
 
       {/* Add Custom Document Modal */}
@@ -940,28 +990,28 @@ export const App: React.FC = () => {
           className="modal-backdrop"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="custom-doc-modal-title"
           onClick={() => setIsModalOpen(false)}
         >
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="section-header-row">
+            <div className="modal-header">
               <div>
-                <h2 className="section-title">{t.modalTitle}</h2>
-                <p className="section-subtitle">{t.modalSubtitle}</p>
+                <h2 id="custom-doc-modal-title" className="modal-title">
+                  {t.modalTitle}
+                </h2>
+                <p className="modal-subtitle">{t.modalSubtitle}</p>
               </div>
               <button
                 type="button"
-                className="secondary-btn"
+                className="icon-btn"
                 onClick={() => setIsModalOpen(false)}
-                aria-label="Close modal"
+                aria-label={t.closeLabel}
               >
                 <X size={15} />
               </button>
             </div>
 
-            <form
-              onSubmit={handleAddCustomDocument}
-              style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
-            >
+            <form onSubmit={handleAddCustomDocument} className="modal-form">
               <div className="form-field">
                 <label htmlFor="doc-title-input">{t.fieldDocTitle}</label>
                 <input
@@ -998,7 +1048,7 @@ export const App: React.FC = () => {
                     <option value="Distributed Systems">Distributed Systems</option>
                     <option value="AI Systems">AI Systems</option>
                     <option value="Databases">Databases</option>
-                    <option value="IR & Vector Search">IR & Vector Search</option>
+                    <option value="IR & Vector Search">IR &amp; Vector Search</option>
                     <option value="Networking">Networking</option>
                     <option value="Security">Security</option>
                     <option value="Infrastructure">Infrastructure</option>
@@ -1026,8 +1076,8 @@ export const App: React.FC = () => {
                 >
                   {t.modalCancel}
                 </button>
-                <button type="submit" className="primary-action-btn">
-                  <Plus size={15} />
+                <button type="submit" className="primary-btn">
+                  <Plus size={14} />
                   <span>{t.modalSubmit}</span>
                 </button>
               </div>

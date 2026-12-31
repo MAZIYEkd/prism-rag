@@ -1,30 +1,29 @@
 export interface SuiteNavLink {
-  id: 'hub' | 'aegis-flow' | 'prism-rag' | 'sentinel-eval';
-  label: {
-    en: string;
-    zh: string;
-    ja: string;
-  };
-  shortLabel: string;
+  id: 'kv-lab' | 'trace-diff' | 'aegis-flow' | 'prism-rag' | 'sentinel-eval';
+  label: string;
   href: string;
+  repoUrl: string;
   active?: boolean;
 }
 
 export interface ProfileConfig {
-  authorName: string;
+  displayName: string;
   githubHandle: string;
-  aliasHandle: string;
+  alternateHandle: string;
   affiliation: {
     en: string;
     zh: string;
     ja: string;
   };
+  homeUrl: string;
   githubProfileUrl: string;
+  repoName: string;
   repoUrl: string;
   liveDemoUrl: string;
   suiteLinks: SuiteNavLink[];
   benchmarkSummary: {
     corpusDocs: number;
+    liveDemoDocs: number;
     queryCount: number;
     vectorDim: number;
     rrfK: number;
@@ -33,68 +32,66 @@ export interface ProfileConfig {
     hybridMrr: number;
     hybridRecall5: number;
     bm25Ndcg5: number;
+    bm25Mrr: number;
+    bm25Recall5: number;
     denseNdcg5: number;
+    denseMrr: number;
+    denseRecall5: number;
     hallucinationF1: number;
+    claimCases: number;
   };
 }
 
 export const PROFILE_CONFIG: ProfileConfig = {
-  authorName: 'MA ZIYE',
-  githubHandle: '@MAZIYEkd',
-  aliasHandle: 'bbchanchannel',
+  displayName: 'MA ZIYE',
+  githubHandle: 'MAZIYEkd',
+  alternateHandle: 'bbchanchannel',
   affiliation: {
-    en: 'M.S. @ Kyushu University',
-    zh: '九州大学 硕士 (M.S.)',
-    ja: '九州大学大学院 修士課程',
+    en: 'M.S. Student @ Kyushu University',
+    zh: '九州大学 硕士研究生',
+    ja: '九州大学 修士課程',
   },
+  homeUrl: 'https://maziyekd.github.io/',
   githubProfileUrl: 'https://github.com/MAZIYEkd',
+  repoName: 'prism-rag',
   repoUrl: 'https://github.com/MAZIYEkd/prism-rag',
   liveDemoUrl: 'https://maziyekd.github.io/prism-rag/',
   suiteLinks: [
     {
-      id: 'hub',
-      shortLabel: 'Portfolio Hub',
-      label: {
-        en: '← Portfolio Hub',
-        zh: '← 作品集主页',
-        ja: '← ポートフォリオ',
-      },
-      href: 'https://maziyekd.github.io/',
+      id: 'kv-lab',
+      label: 'kv-lab',
+      href: 'https://maziyekd.github.io/kv-lab/',
+      repoUrl: 'https://github.com/MAZIYEkd/kv-lab',
+    },
+    {
+      id: 'trace-diff',
+      label: 'trace-diff',
+      href: 'https://maziyekd.github.io/trace-diff/',
+      repoUrl: 'https://github.com/MAZIYEkd/trace-diff',
     },
     {
       id: 'aegis-flow',
-      shortLabel: 'Aegis-Flow',
-      label: {
-        en: 'Aegis-Flow Studio',
-        zh: 'Aegis-Flow 编排台',
-        ja: 'Aegis-Flow Studio',
-      },
+      label: 'aegis-flow',
       href: 'https://maziyekd.github.io/aegis-flow/',
+      repoUrl: 'https://github.com/MAZIYEkd/aegis-flow',
     },
     {
       id: 'prism-rag',
-      shortLabel: 'Prism-RAG',
-      label: {
-        en: 'Prism-RAG Workbench',
-        zh: 'Prism-RAG 检索工作台',
-        ja: 'Prism-RAG Workbench',
-      },
+      label: 'prism-rag',
       href: 'https://maziyekd.github.io/prism-rag/',
+      repoUrl: 'https://github.com/MAZIYEkd/prism-rag',
       active: true,
     },
     {
       id: 'sentinel-eval',
-      shortLabel: 'Sentinel-Eval',
-      label: {
-        en: 'Sentinel-Eval Console',
-        zh: 'Sentinel-Eval 评测台',
-        ja: 'Sentinel-Eval Console',
-      },
+      label: 'sentinel-eval',
       href: 'https://maziyekd.github.io/sentinel-eval/',
+      repoUrl: 'https://github.com/MAZIYEkd/sentinel-eval',
     },
   ],
   benchmarkSummary: {
     corpusDocs: 24,
+    liveDemoDocs: 16,
     queryCount: 25,
     vectorDim: 256,
     rrfK: 60,
@@ -103,7 +100,12 @@ export const PROFILE_CONFIG: ProfileConfig = {
     hybridMrr: 0.98,
     hybridRecall5: 0.84,
     bm25Ndcg5: 0.7655,
+    bm25Mrr: 0.8,
+    bm25Recall5: 0.68,
     denseNdcg5: 0.9224,
+    denseMrr: 0.9467,
+    denseRecall5: 0.84,
     hallucinationF1: 1.0,
+    claimCases: 16,
   },
 };

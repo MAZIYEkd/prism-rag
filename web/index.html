@@ -3,11 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prism-RAG — Hybrid BM25+ & Dense Vector RRF + Claim Grounding Workbench</title>
+    <title>prism-rag — Hybrid BM25+ &amp; RRF Retrieval Workbench</title>
     <meta
       name="description"
-      content="Interactive Hybrid Okapi BM25+ & 256-dim Dense Vector Reciprocal Rank Fusion (RRF) Ablation Studio & Atomic Claim Hallucination Verifier."
+      content="Interactive ablation of Okapi BM25+, deterministic offline lexical/concept vectors, Reciprocal Rank Fusion (RRF), MMR reranking, and atomic claim grounding verification."
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('prism-rag_theme_v2');
+          var theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
